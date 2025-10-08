@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="utf-8">
+        <!-- <meta name="viewport" content="width=device-width, initial-scale=1.0"> -->
+        <title>[V1.0.1] 地铁 Wordle / SubwayWordle</title>
+        <link rel="stylesheet" href="style.css">
+        <style>
+            main {
+                padding: 15px;
+            }
+
+            div.ctn {
+                display: flex;
+            }
+
+            div#left {
+                /* 猜测区 */
+                height: 60vh;
+                width: 46%;
+                background-color: rgba(224, 64, 32, 0.2);
+            }
+
+            div#right {
+                /* 统计区 */
+                height: 60vh;
+                width: 46%;
+                background-color: rgba(64, 224, 32, 0.2);
+            }
+
+            td {
+                /* 便于显示/隐藏格子 */
+                transition: opacity 0.5s;
+            }
+
+            input {
+                margin: 5px;
+                width: 45px;
+                height: 45px;
+                font-size: 25px;
+                text-align: center;
+                color: #fff;
+                outline: none;
+                border: 1.5px solid #808080;
+                border-radius: 3px;
+            }
+
+            input#real {
+                outline: none;
+                border: 1.5px solid #666;
+                width: 267px;
+                transform: translateY(2.5px);
+                color: #000;
+            }
+            
+            button {
+                color: #fff;
+                width: 46px;
+                height: 46px;
+            }
+        </style>
+    </head>
+    <body>
+        <div id="main" class="box">
+            <nav style="text-align: center;">
+                <strong>地铁 Wordle / SubwayWordle</strong>
+                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                <small>by 一只SystemErrorO-o</small>
+            </nav>
+            <main>
+                <a style="color: #a70c88; font-weight: bold; text-align: center;">说明：绿色代表有这个字，且位置正确；黄色代表有这个字，且位置错误；灰色代表没有这个字。</a><br>
+                <a id="zmcd">请选择站名长度：</a><br>
+                <a id="city">请选择城市：<select><option>杭州</option></select></a><br>
+                <a id="cccs">请选择猜测次数：</a><br>
+                <div class="ctn">
+                    <div id="left" title="猜测区">
+                        <input id="real">&nbsp;
+                        <button class="green" onclick="submit()">√</button>&nbsp;
+                        <button class="red" onclick="qcsr()">⨉</button><br>
+                        <table id="inputs" align="left"></table>
+                    </div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                    <div id="right" title="统计区">
+                        <a id="tongji"></a>
+                        在 SubwayWordle 中，你一共猜对了 <r id="correct"></r> 次，猜错了 <r id="failed"></r> 次。
+                    </div>
+                </div>
+            </main>
+        </div>
+        <script src="zhanming.js"></script>
+        <script>
+            if (window.location.href.startsWith('https://')) {
+                // 不是我在本地访问，显示访问统计
+                document.getElementById('tongji').innerHtml =
+'<script src="//api.busuanzi.cc/static/3.6.9/busuanzi.min.js" defer></scri' + 'pt>\n'//Unterminated string literal
++ `本站总访问量 <span id="busuanzi_site_pv">加载中...</span> 次
+本站总访客数 <span id="busuanzi_site_uv">加载中...</span> 人
+本页总阅读量 <span id="busuanzi_page_pv">加载中...</span> 次
+本页总访客数 <span id="busuanzi_page_uv">加载中...</span> 人
+
+本站今日访问量 <span id="busuanzi_today_site_pv">加载中...</span> 次
+本站今日访客数 <span id="busuanzi_today_site_uv">加载中...</span> 人
+本页今日阅读量 <span id="busuanzi_today_page_pv">加载中...</span> 次
+本页今日访客数 <span id="busuanzi_today_page_uv">加载中...</span> 人`;
+            }
+            let cor = document.getElementById('correct');
+            let fai = document.getElementById('failed');
+            let ct = 0;
+            let ft = 0;
+            if (document.cookie.startsWith('correct')) {
+                // 已经有 cookie 了，读
+                ct = parseInt(document.cookie.match(/correct=\d+;/)[0]);
+                fd = parseInt(document.cookie.match(/failed=\d+;/)[0]);
+            }
+            cor.innerText = ct;
+            fai.innerText = ft;
+
+            // 记录用户想要的猜测次数（限制在 6 ~ 9）
+            let maxTimes = 9;
+            // 记录用户设置的站名长度（杭州地铁站名长度在 2 ~ 7 之间）
+            let nameLen = 4;
+
+            // 让用户自行选择站名长度和猜测次数
+            let zmcd = document.getElementById('zmcd');
+            for (let i = 2; i <= 7; ++ i)
+                zmcd.innerHTML +=
+            `<button class="circle gray" onclick="setNameLen(${i});">${i}</button>&nbsp;`;
+            let cccs = document.getElementById('cccs');
+            for (let i = 6; i <= 9; ++ i)
+                cccs.innerHTML +=
+            `<button class="circle gray" onclick="setMaxTimes(${i});">${i}</button>&nbsp;`;
+            
+            // 需要一张 12 行 7 列的表格存放站名
+            let table = document.getElementById('inputs');
+            for (let i = 0; i < 9; ++i) {
+                let tr = document.createElement('tr');
+                for (let j = 0; j < 7; ++j) {
+                    let td = document.createElement('td');
+                    // 每个格子里放一个输入框
+                    td.innerHTML = '<input disabled>';
+                    tr.appendChild(td);
+                }
+                table.appendChild(tr);
+            }
+
+            // 正确答案
+            let correct = '';
+
+            function showGrids() {
+                // 显示合适大小的格子
+                for (let td of table.querySelectorAll('td')) {
+                    td.style.opacity = 1;
+                    td.firstChild.value = ''; // 顺便清除一下原有的内容
+                    td.firstChild.setAttribute('class', '');
+                    td.firstChild.setAttribute('disabled', '');
+                }
+                for (let td of table.querySelectorAll(`tr td:nth-child(n+${nameLen+1})`))
+                    td.style.opacity = 0;
+                for (let td of table.querySelectorAll(`tr:nth-child(n+${maxTimes+1}) td`))
+                    td.style.opacity = 0;
+            }
+            function setNameLen(len) {
+                // 设置站名长度
+                nameLen = len;
+                for (let button of zmcd.children)
+                    if (button.innerText == len)
+                        button.setAttribute('class', 'circle green');
+                    else
+                        button.setAttribute('class', 'circle gray');
+                showGrids();
+                // 顺便生成一个正确答案
+                while (correct.length != len)
+                    correct = Data['杭州'][Math.floor(Math.random() * Data['杭州'].length)];
+            }
+            function setMaxTimes(len) {
+                // 设置猜测次数
+                maxTimes = len;
+                for (let button of cccs.children)
+                    if (button.innerText == len)
+                        button.setAttribute('class', 'circle blue');
+                    else
+                        button.setAttribute('class', 'circle gray');
+                showGrids();
+            }
+            setNameLen(nameLen);
+            setMaxTimes(maxTimes);
+            
+            function submit() {
+                // 提交用户输入的站名
+                let name = document.getElementById('real').value;
+                if (!(/^[\u4e00-\u9fa5]+$/.test(name)))
+                    return alert('请输入中文');
+                if (name.length != nameLen)
+                    return alert('请检查输入长度');
+                // 通过检查，用户输入合理
+                let answered = 0;
+                for (let tr of document.querySelectorAll('#inputs tr')) {
+                    answered += 1;
+                    if (tr.firstChild.firstChild.value) continue; // 这行已经有站名了，去下一行
+                    // 添加站名
+                    let i = -1;
+                    let greenCount = 0;
+                    for (let input of tr.querySelectorAll('input')) {
+                        input.removeAttribute('disabled');
+                        let char = name[++i];
+                        // 若整行都是绿的，表明用户猜对
+                        if (correct.indexOf(char) + 1)
+                            if (correct[i] == char) {
+                                // 汉字正确，位置正确，绿色
+                                greenCount += 1;
+                                input.setAttribute('class', 'green');
+                            } else {
+                                // 汉字正确，位置错误，黄色
+                                flag = false;
+                                input.setAttribute('class', 'yellow');
+                            }
+                        else {
+                            // 都错了，灰色
+                            flag = false;
+                            input.setAttribute('class', 'gray');
+                        }
+                        // 显示文字
+                        input.value = char;
+                        input.setAttribute('readonly', 'readonly');
+                    }
+                    if (greenCount == nameLen) {
+                        alert(`恭喜猜对！（${correct}）`);
+                        showGrids();
+                        document.cookie = `correct=${ct};failed=${ft};expires=Tue, 19 Jan 2038 04:14:07 GMT`;
+                        ct += 1;
+                        cor.innerText = ct;
+                        console.log(document.cookie);
+                    }
+                    break;
+                }
+                if (answered == maxTimes) {
+                    // 全错
+                    alert(`正确答案是 ${correct}`);
+                    ft += 1;
+                    fai.innerText = ft;
+                    document.cookie = `correct=${ct};failed=${ft};expires=Tue, 19 Jan 2038 04:14:07 GMT`;
+                }
+            }
+
+            // qcsr 清除输入
+            function qcsr() {
+                document.getElementById('real').value = '';
+            }
+            
+        </script>
+    </body>
+</html>
