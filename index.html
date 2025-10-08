@@ -80,19 +80,8 @@
                         <table id="inputs" align="left"></table>
                     </div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
                     <div id="right" title="统计区">
-                        <a id="tongji"></a>
-                        在 SubwayWordle 中，你一共猜对了 <r id="correct"></r> 次，猜错了 <r id="failed"></r> 次。
-                    </div>
-                </div>
-            </main>
-        </div>
-        <script src="zhanming.js"></script>
-        <script>
-            if (window.location.href.startsWith('https://')) {
-                // 不是我在本地访问，显示访问统计
-                document.getElementById('tongji').innerHtml =
-'<script src="//api.busuanzi.cc/static/3.6.9/busuanzi.min.js" defer></scri' + 'pt>\n'//Unterminated string literal
-+ `本站总访问量 <span id="busuanzi_site_pv">加载中...</span> 次
+                        <a id="tongji"><script src="//api.busuanzi.cc/static/3.6.9/busuanzi.min.js" defer></script>
+本站总访问量 <span id="busuanzi_site_pv">加载中...</span> 次
 本站总访客数 <span id="busuanzi_site_uv">加载中...</span> 人
 本页总阅读量 <span id="busuanzi_page_pv">加载中...</span> 次
 本页总访客数 <span id="busuanzi_page_uv">加载中...</span> 人
@@ -100,19 +89,39 @@
 本站今日访问量 <span id="busuanzi_today_site_pv">加载中...</span> 次
 本站今日访客数 <span id="busuanzi_today_site_uv">加载中...</span> 人
 本页今日阅读量 <span id="busuanzi_today_page_pv">加载中...</span> 次
-本页今日访客数 <span id="busuanzi_today_page_uv">加载中...</span> 人`;
-            }
-            let cor = document.getElementById('correct');
-            let fai = document.getElementById('failed');
-            let ct = 0;
-            let ft = 0;
-            if (document.cookie.startsWith('correct')) {
-                // 已经有 cookie 了，读
-                ct = parseInt(document.cookie.match(/correct=\d+;/)[0]);
-                fd = parseInt(document.cookie.match(/failed=\d+;/)[0]);
-            }
-            cor.innerText = ct;
-            fai.innerText = ft;
+本页今日访客数 <span id="busuanzi_today_page_uv">加载中...</span> 人</a>
+                        <!-- 在 SubwayWordle 中，你一共猜对了 <r id="correct"></r> 次，猜错了 <r id="failed"></r> 次。 -->
+                    </div>
+                </div>
+            </main>
+        </div>
+        <script src="zhanming.js"></script>
+        <script>
+//             if (window.location.href.startsWith('https://')) {
+//                 // 不是我在本地访问，显示访问统计
+//                 document.getElementById('tongji').innerHtml =
+// '<script src="//api.busuanzi.cc/static/3.6.9/busuanzi.min.js" defer></scri' + 'pt>\n'//Unterminated string literal
+// + `本站总访问量 <span id="busuanzi_site_pv">加载中...</span> 次
+// 本站总访客数 <span id="busuanzi_site_uv">加载中...</span> 人
+// 本页总阅读量 <span id="busuanzi_page_pv">加载中...</span> 次
+// 本页总访客数 <span id="busuanzi_page_uv">加载中...</span> 人
+
+// 本站今日访问量 <span id="busuanzi_today_site_pv">加载中...</span> 次
+// 本站今日访客数 <span id="busuanzi_today_site_uv">加载中...</span> 人
+// 本页今日阅读量 <span id="busuanzi_today_page_pv">加载中...</span> 次
+// 本页今日访客数 <span id="busuanzi_today_page_uv">加载中...</span> 人`;
+//             }
+            // let cor = document.getElementById('correct');
+            // let fai = document.getElementById('failed');
+            // let ct = 0;
+            // let ft = 0;
+            // if (document.cookie.startsWith('correct')) {
+            //     // 已经有 cookie 了，读
+            //     ct = parseInt(document.cookie.match(/correct=\d+;/)[0]);
+            //     fd = parseInt(document.cookie.match(/failed=\d+;/)[0]);
+            // }
+            // cor.innerText = ct;
+            // fai.innerText = ft;
 
             // 记录用户想要的猜测次数（限制在 6 ~ 9）
             let maxTimes = 9;
@@ -225,19 +234,18 @@
                     if (greenCount == nameLen) {
                         alert(`恭喜猜对！（${correct}）`);
                         showGrids();
-                        document.cookie = `correct=${ct};failed=${ft};expires=Tue, 19 Jan 2038 04:14:07 GMT`;
-                        ct += 1;
-                        cor.innerText = ct;
-                        console.log(document.cookie);
+                        // document.cookie = `correct=${ct};failed=${ft};expires=Tue, 19 Jan 2038 04:14:07 GMT`;
+                        // ct += 1;
+                        // cor.innerText = ct;
                     }
                     break;
                 }
                 if (answered == maxTimes) {
                     // 全错
                     alert(`正确答案是 ${correct}`);
-                    ft += 1;
-                    fai.innerText = ft;
-                    document.cookie = `correct=${ct};failed=${ft};expires=Tue, 19 Jan 2038 04:14:07 GMT`;
+                    // ft += 1;
+                    // fai.innerText = ft;
+                    // document.cookie = `correct=${ct};failed=${ft};expires=Tue, 19 Jan 2038 04:14:07 GMT`;
                 }
             }
 
@@ -245,7 +253,6 @@
             function qcsr() {
                 document.getElementById('real').value = '';
             }
-            
         </script>
     </body>
 </html>
